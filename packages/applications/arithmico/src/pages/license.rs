@@ -6,11 +6,12 @@ use ui::{
     container::page_header::PageHeader,
 };
 
-use crate::components::PageWithSidebar;
+use crate::{components::PageWithSidebar, title::set_title};
 
 #[component]
 pub fn LicensePage() -> impl IntoView {
     let translate = use_translate();
+    set_title("license.page.title");
 
     view! {
         <PageWithSidebar>

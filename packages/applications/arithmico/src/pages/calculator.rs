@@ -10,12 +10,15 @@ mod calculator_input;
 use crate::{
     components::{CalculatorOutput, PageWithSidebar},
     state::State,
+    title::set_title,
 };
 
 #[component]
 pub fn CalculatorPage() -> impl IntoView {
     let state = use_state::<State>();
     let current_output = state.query(|state| state.current_output.clone());
+
+    set_title("calculator.page.title");
 
     view! {
         <PageWithSidebar class="calculator">

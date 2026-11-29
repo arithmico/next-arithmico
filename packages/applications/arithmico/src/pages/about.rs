@@ -1,6 +1,7 @@
 use crate::{
     components::*,
     pages::about::{contact::Contact, version::VersionDetails},
+    title::set_title,
 };
 use leptos::prelude::*;
 use team::TeamMembers;
@@ -13,6 +14,8 @@ mod version;
 
 #[component]
 pub fn AboutPage() -> impl IntoView {
+    set_title("about.page.title");
+
     view! {
         <PageWithSidebar class="about-page">
             <PageHeader>

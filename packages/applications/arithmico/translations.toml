@@ -18,6 +18,10 @@ German = "Über"
 English = "Calculator"
 German = "Rechner"
 
+[calculator.page.title]
+English = "Calculator - Arithmico"
+German = "Rechner - Arithmico"
+
 [calculator.input.label]
 English = "Input"
 German = "Eingabe"
@@ -61,6 +65,10 @@ German = "Verlauf"
 [settings.title]
 English = "Settings"
 German = "Einstellungen"
+
+[settings.page.title]
+English = "Settings - Arithmico"
+German = "Einstellungen - Arithmico"
 
 [settings.section.general]
 English = "General"
@@ -158,6 +166,14 @@ German = "Zurücksetzen"
 English = "Reference"
 German = "Referenz"
 
+[reference.page.title]
+English = "Reference - Arithmico"
+German = "Referenz - Arithmico"
+
+[reference-details.page.title]
+English = "Reference Details - Arithmico"
+German = "Referenzdetails - Arithmico"
+
 [reference.search]
 English = "Search"
 German = "Suche"
@@ -217,6 +233,10 @@ German = "Mindestens {min} Werte"
 [about.title]
 English = "About"
 German = "Über"
+
+[about.page.title]
+English = "About - Arithmico"
+German = "Über - Arithmico"
 
 [about.version.title]
 English = "Version Information"
@@ -278,6 +298,10 @@ German = "E-Mail an das Projekt senden"
 English = "Page Not Found"
 German = "Seite nicht gefunden"
 
+[not-found.page.title]
+English = "Not Found - Arithmico"
+German = "Seite nicht gefunden - Arithmico"
+
 [not-found.description]
 English = "The page you are looking for might have been moved, deleted, or never existed. Try going back to the homepage."
 German = "Die Seite, die Sie suchen, wurde möglicherweise verschoben oder gelöscht. Versuchen Sie, zur Startseite zurückzukehren."
@@ -298,6 +322,10 @@ German = "Sitzung zurücksetzen"
 English = "History"
 German = "Verlauf"
 
+[history.page.title]
+English = "History - Arithmico"
+German = "Verlauf - Arithmico"
+
 [history.input]
 English = "Input"
 German = "Eingabe"
@@ -310,13 +338,25 @@ German = "Ausgabe"
 English = "Definitions"
 German = "Definitionen"
 
+[definitions.page.title]
+English = "Definitions - Arithmico"
+German = "Definitionen - Arithmico"
+
 [license.title]
 English = "License"
 German = "Lizenz"
 
+[license.page.title]
+English = "License - Arithmico"
+German = "Lizenz - Arithmico"
+
 [font_license.title]
 English = "Font License"
 German = "Lizenz der Schriftart"
+
+[font_license.page.title]
+English = "Font License - Arithmico"
+German = "Schritlizenz - Arithmico"
 
 [breadcrumbs.label]
 English = "Breadcrumb navigation"

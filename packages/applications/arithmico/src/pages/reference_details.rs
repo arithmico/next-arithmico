@@ -14,6 +14,7 @@ use web_state::use_state;
 use crate::{
     components::{DisplayNode, PageWithSidebar},
     state::State,
+    title::set_title,
 };
 
 #[derive(Debug, Clone, PartialEq, Params)]
@@ -23,6 +24,7 @@ struct ReferenceDetailsParams {
 
 #[component]
 pub fn ReferenceDetailsPage() -> impl IntoView {
+    set_title("reference-details.page.title");
     let params = use_params::<ReferenceDetailsParams>();
     move || {
         params

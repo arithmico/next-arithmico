@@ -14,8 +14,10 @@ pub fn ReferenceHeader(search_query: RwSignal<String>) -> impl IntoView {
             <input
                 type="search"
                 class="reference-search"
-                placeholder=translate("reference.search", None)
-                    .unwrap_or(String::from("TranslationError"))
+                placeholder=move || {
+                    translate("reference.search", None)
+                        .unwrap_or(String::from("TranslationError"))
+                }
                 bind:value=search_query
             />
         </PageHeader>
