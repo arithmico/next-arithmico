@@ -14,6 +14,7 @@ use crate::{
         theme::ThemeSetting,
     },
     state::{ResetSettingsAction, State},
+    title::set_title,
 };
 
 mod angle_unit;
@@ -27,6 +28,7 @@ mod theme;
 #[component]
 pub fn SettingsPage() -> impl IntoView {
     let state = use_state::<State>();
+    set_title("settings.page.title");
 
     view! {
         <PageWithSidebar class="settings-page">

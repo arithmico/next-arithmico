@@ -1,7 +1,7 @@
 use common::Language;
 use js_sys::wasm_bindgen::{JsCast, prelude::Closure};
 use leptos::{logging::warn, prelude::*};
-use leptos_meta::{Html, provide_meta_context};
+use leptos_meta::Html;
 use translate::{TranslateProvider as Provider, TranslationTemplateProvider};
 use web_state::use_state;
 use web_sys::Event;
@@ -40,8 +40,6 @@ pub fn TranslationProvider(children: Children) -> impl IntoView {
     });
 
     event_handler.forget();
-
-    provide_meta_context();
 
     view! {
         <Html

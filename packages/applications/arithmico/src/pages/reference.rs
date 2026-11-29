@@ -1,6 +1,6 @@
 use crate::{
     components::*, pages::reference::matching::match_reference_modules,
-    state::State,
+    state::State, title::set_title,
 };
 use leptos::prelude::*;
 use reference_header::ReferenceHeader;
@@ -32,6 +32,7 @@ pub fn ReferencePage() -> impl IntoView {
         search_query.into(),
         options,
     );
+    set_title("reference.page.title");
 
     view! {
         <PageWithSidebar class="reference-page">

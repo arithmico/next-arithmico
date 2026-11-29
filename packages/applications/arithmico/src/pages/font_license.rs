@@ -6,10 +6,12 @@ use ui::{
     container::page_header::PageHeader,
 };
 
-use crate::components::PageWithSidebar;
+use crate::{components::PageWithSidebar, title::set_title};
 
 #[component]
 pub fn FontLicensePage() -> impl IntoView {
+    set_title("font_license.page.title");
+
     view! {
         <PageWithSidebar>
             <PageHeader>

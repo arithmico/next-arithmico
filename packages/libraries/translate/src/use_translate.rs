@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use leptos::{logging::warn, prelude::expect_context};
+use leptos::{
+    context::use_context, logging::warn, prelude::expect_context,
+    reactive::wrappers::read::Signal,
+};
 
 use crate::TranslateContext;
 
@@ -28,4 +31,37 @@ pub fn use_translate()
             },
         }
     }
+}
+
+pub fn translate_signal(
+    id: &str,
+    keys: Option<HashMap<String, String>>,
+) -> Signal<Option<String>> {
+    let id = id.to_string();
+    Signal::derive({
+        move || {
+            let context = use_context::<TranslateContext>()?;
+            let template = context
+                .get_template_provider()
+                .get_template(&id)
+                .ok_or_else(|| {
+                    warn!(r#"Missing translation for id "{}""#, &id);
+                    "TranslationError"
+                })
+                .ok()?;
+
+            match template.translate_with(
+                context.get_current_language(),
+                &keys.clone().unwrap_or_default(),
+            ) {
+                Ok(ok) => Some(ok),
+                Err(_) => template
+                    .translate_with(
+                        context.get_fallback_language(),
+                        &Default::default(),
+                    )
+                    .ok(),
+            }
+        }
+    })
 }
