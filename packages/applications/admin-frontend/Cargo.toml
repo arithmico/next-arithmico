@@ -7,7 +7,7 @@ edition = "2024"
 console_error_panic_hook.workspace = true
 leptos.workspace = true
 serde.workspace = true
-leptos_router = { version = "0.8.13" }
+leptos_router.workspace = true
 
 [lints]
 workspace = true
