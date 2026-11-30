@@ -16,6 +16,9 @@ updates:
       aws:
         patterns:
           - "aws-*"
+      toml:
+        patterns:
+          - "toml*"
   
   - package-ecosystem: "docker"
     directory: "/.devcontainer"
