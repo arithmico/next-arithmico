@@ -163,7 +163,7 @@ jobs:
         edit-mode: replace
         body: |
           <!-- review-deployment-url-calculator-comment-marker -->
-          **Review deployment created**: Click [here](https://review-${{ github.event.pull_request.number }}.calculator.arithmico.com)
+          **Review deployment (arithmico)**: Click [here](https://review-${{ github.event.pull_request.number }}.calculator.arithmico.com)
 
   deploy-admin-frontend:
     name: Deploy Admin Frontend
@@ -231,7 +231,7 @@ jobs:
         edit-mode: replace
         body: |
           <!-- review-deployment-url-admin-frontend-comment-marker -->
-          **Review deployment created**: Click [here](https://review-${{ github.event.pull_request.number }}.admin.arithmico.com)
+          **Review deployment (admin-frontend)**: Click [here](https://review-${{ github.event.pull_request.number }}.admin.arithmico.com)
 
   cdk-diff:
     name: CDK Diff
