@@ -29,10 +29,11 @@ export class CalculatorStack extends Stack {
         const certificate = Certificate.fromCertificateArn(this, "Certificate", certificateArn);
 
         new SinglePageApplication(this, "Application", {
-            artifactPath: `calculator/${artifact}/main/web`,
+            destinationPath: `calculator/${artifact}/main/web`,
             domainName,
             originAccessIdentityId,
-            certificate
+            certificate,
+            sourcePath: "../packages/applications/arithmico/dist",
         });
     }
 }
