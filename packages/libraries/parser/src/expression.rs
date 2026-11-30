@@ -1313,4 +1313,53 @@ mod tests {
             .with_span(Span::new_between(0, 7))
         );
     }
+
+    #[test]
+    fn latex_sqrt_with_exponent() {
+        let tokens =
+            tokenize("\\sqrt [3] 1", common::Language::English).unwrap();
+        let cursor = Cursor::new(&tokens);
+        assert_eq!(
+            parse_expression(cursor).unwrap().1,
+            FunctionCall::new(
+                Symbol::new("root"),
+                vec![
+                    Number::new_node(1.0).with_span(Span::new_between(10, 10)),
+                    Number::new_node(3.0).with_span(Span::new_between(7, 7)),
+                ]
+            )
+            .with_span(Span::new_between(0, 10))
+        );
+    }
+
+    #[test]
+    fn latex_sqrt_with_exponent_and_braces() {
+        let tokens =
+            tokenize("\\sqrt [3] {1}", common::Language::English).unwrap();
+        let cursor = Cursor::new(&tokens);
+        assert_eq!(
+            parse_expression(cursor).unwrap().1,
+            FunctionCall::new(
+                Symbol::new("root"),
+                vec![
+                    Number::new_node(1.0).with_span(Span::new_between(11, 11)),
+                    Number::new_node(3.0).with_span(Span::new_between(7, 7)),
+                ]
+            )
+            .with_span(Span::new_between(0, 11))
+        );
+    }
+
+    #[test]
+    fn latex_sqrt_err_exponent_missing_closing_bracket() {
+        let tokens =
+            tokenize("\\sqrt [3 {1}", common::Language::English).unwrap();
+        let cursor = Cursor::new(&tokens);
+        assert_eq!(
+            parse_expression(cursor).unwrap_err(),
+            Error::MissingClosingBracket {
+                span: Span::new_between(6, 6)
+            }
+        );
+    }
 }
