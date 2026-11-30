@@ -28,10 +28,14 @@ jobs:
         ARTIFACT="review-$PR_NUMBER";
         DEST_PATH="s3://$BUCKET_NAME/calculator/$ARTIFACT";
         aws s3 rm $DEST_PATH --recursive;
+        DEST_PATH="s3://$BUCKET_NAME/admin-frontend/$ARTIFACT";
+        aws s3 rm $DEST_PATH --recursive;
   
-  undeploy-review-environment:
-    name: Undeploy Review Environment
+  undeploy-review-environment-calculator:
+    name: Undeploy Review Environment (calculator)
     runs-on: ubuntu-latest
+    concurrency:
+      group: review-environment-calculator-${{ github.event.number }}
     steps:
     - uses: actions/checkout@v7
     - uses: actions/setup-node@v7
@@ -57,4 +61,36 @@ jobs:
         mkdir -p ../packages/applications/arithmico/dist
         npx --no cdk destroy \
           --app "npx ts-node --prefer-ts-exts bin/calculator.ts" \
+          --all --force
+  
+  undeploy-review-environment-admin-frontend:
+    name: Undeploy Review Environment (admin-frontend)
+    runs-on: ubuntu-latest
+    concurrency:
+      group: review-environment-admin-frontend-${{ github.event.number }}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.1
+      with:
+        role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ vars.AWS_REGION }}
+    - name: Install NPM Dependencies
+      run: npm ci
+    - name: CDK Destroy
+      working-directory: infrastructure
+      shell: bash
+      env:
+        AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+        AWS_REGION: ${{ vars.AWS_REGION }}
+        CDK_DEPLOY_ARTIFACT: review-${{ github.event.number }}
+        CDK_DEPLOY_ENVIRONMENT: review-${{ github.event.number }}
+      run: |
+        mkdir -p ../packages/applications/admin-frontend/dist
+        npx --no cdk destroy \
+          --app "npx ts-node --prefer-ts-exts bin/admin-frontend.ts" \
           --all --force
