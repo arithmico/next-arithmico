@@ -15,7 +15,6 @@ dependencies = [
  "console_error_panic_hook",
  "leptos",
  "leptos_router",
- "serde",
 ]
 
 [[package]]
@@ -35,7 +34,6 @@ dependencies = [
  "evaluator",
  "node",
  "trace",
- "transformer",
 ]
 
 [[package]]
@@ -230,8 +228,6 @@ name = "arithmico-desktop"
 version = "0.1.0"
 dependencies = [
  "log",
- "serde",
- "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-log",
@@ -1958,8 +1954,6 @@ dependencies = [
  "lexer",
  "math-utils",
  "node",
- "serde",
- "serializer",
  "trace",
  "translate",
  "translate-core",
@@ -1981,7 +1975,6 @@ name = "engine-protocol"
 version = "0.1.0"
 dependencies = [
  "common",
- "engine",
  "evaluator",
  "node",
  "parser",
@@ -7128,7 +7121,6 @@ name = "transformer"
 version = "0.1.0"
 dependencies = [
  "node",
- "trace",
 ]
 
 [[package]]
@@ -8073,7 +8065,6 @@ dependencies = [
  "github-app-auth",
  "lambda_runtime",
  "octocrab",
- "serde",
  "serde_json",
  "tokio",
  "tracing",

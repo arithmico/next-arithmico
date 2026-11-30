@@ -6,7 +6,6 @@ edition = "2024"
 [dependencies]
 console_error_panic_hook.workspace = true
 leptos.workspace = true
-serde.workspace = true
 leptos_router.workspace = true
 
 [lints]

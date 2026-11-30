@@ -8,12 +8,10 @@ license = "AGPL-3.0-or-later"
 trace = { path = "../trace" }
 translate-core = { version = "0.1.0", path = "../translate-core" }
 translate = { version = "0.1.0", path = "../translate" }
-serde = { workspace = true }
 engine-derive = { path = "../engine-derive" }
 node = { version = "0.1.0", path = "../node" }
 math-utils = { path = "../math-utils" }
 validator = { version = "0.1.0", path = "../validator" }
-serializer = { version = "0.1.0", path = "../serializer" }
 common = { version = "0.1.0", path = "../common" }
 evaluator = { version = "0.1.0", path = "../evaluator", default-features = false }
 algebra = { path = "../algebra" }
