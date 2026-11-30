@@ -178,7 +178,7 @@ jobs:
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
       AWS_REGION: ${{ vars.AWS_REGION }}
       CDK_DEPLOY_ARTIFACT: review-${{ github.event.number }}
-      # diff against main
+      # diff against main / production
       CDK_DEPLOY_ENVIRONMENT: production
     strategy:
       matrix:
@@ -186,6 +186,7 @@ jobs:
           - "base"
           - "calculator"
           - "api"
+          - "admin-frontend"
       fail-fast: false
     steps:
       - uses: actions/checkout@v7
