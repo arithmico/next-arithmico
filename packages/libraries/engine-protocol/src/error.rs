@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use trace::{Span, Tracable};
 
-#[derive(Error, Debug, Clone, Serialize, Deserialize)]
+#[derive(Error, Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub enum Error {
     #[error("ParseError: {0:?}")]
     ParseNodeError(#[from] parser::Error),
