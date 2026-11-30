@@ -97,10 +97,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     concurrency:
-      group: review-environment-${{ github.event.number }}
+      group: review-environment-calculator-${{ github.event.number }}
     steps:
     - uses: actions/checkout@v7
     - uses: mlugg/setup-zig@v2
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: Install NPM Dependencies
+      run: npm ci
     - uses: actions-rust-lang/setup-rust-toolchain@v2
     - name: configure aws credentials
       uses: aws-actions/configure-aws-credentials@v6.3.1
@@ -131,17 +136,6 @@ jobs:
         cargo binstall -y --locked --force cargo-cyclonedx
         cargo cyclonedx --format json --override-filename sbom
         cp packages/applications/arithmico/sbom.json packages/applications/arithmico/dist/sbom.json
-    - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
-      with:
-        role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
-        role-session-name: GitHub_to_AWS_via_FederatedOIDC
-        aws-region: ${{ vars.AWS_REGION }}
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 24
-    - name: Install NPM Dependencies
-      run: npm ci
     - name: CDK Deploy
       working-directory: infrastructure
       env:
@@ -168,8 +162,76 @@ jobs:
         issue-number: ${{ github.event.pull_request.number }}
         edit-mode: replace
         body: |
-          <!-- review-deployment-url-comment-marker -->
+          <!-- review-deployment-url-calculator-comment-marker -->
           **Review deployment created**: Click [here](https://review-${{ github.event.pull_request.number }}.calculator.arithmico.com)
+
+  deploy-admin-frontend:
+    name: Deploy Admin Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: review-environment-admin-frontend-${{ github.event.number }}
+    steps:
+    - uses: actions/checkout@v7
+    - uses: mlugg/setup-zig@v2
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: Install NPM Dependencies
+      run: npm ci
+    - uses: actions-rust-lang/setup-rust-toolchain@v2
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.1
+      with:
+        role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ vars.AWS_REGION }}
+    - name: Run sccache-cache
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - uses: cargo-bins/cargo-binstall@main
+    - name: Setup toolchain
+      shell: bash
+      run: |
+        rustup target add wasm32-unknown-unknown
+        cargo binstall -y --locked --force \
+          trunk@0.22.0 \
+          cargo-lambda@=1.9.2
+    - name: Build Artifact
+      working-directory: packages/applications/admin-frontend
+      shell: bash
+      env:
+        APP_VERSION: review-${{ github.event.number }}
+      run: |
+        touch index.css 
+        ~/.cargo/bin/trunk build --release
+    - name: CDK Deploy
+      working-directory: infrastructure
+      env:
+        AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+        AWS_REGION: ${{ vars.AWS_REGION }}
+        CDK_DEPLOY_ARTIFACT: review-${{ github.event.number }}
+        CDK_DEPLOY_ENVIRONMENT: review-${{ github.event.number }}
+      run: |
+        npm run cdk -- deploy \
+          --app "npx ts-node --prefer-ts-exts bin/admin-frontend.ts" \
+          --all \
+          --require-approval never
+    - name: Find Comment
+      uses: peter-evans/find-comment@v4
+      id: fc
+      with:
+        issue-number: ${{ github.event.pull_request.number }}
+        comment-author: 'github-actions[bot]'
+        body-includes: '<!-- review-deployment-url-comment-marker -->'
+    - name: Create or Update Comment
+      uses: peter-evans/create-or-update-comment@v5
+      with:
+        comment-id: ${{ steps.fc.outputs.comment-id }}
+        issue-number: ${{ github.event.pull_request.number }}
+        edit-mode: replace
+        body: |
+          <!-- review-deployment-url-admin-frontend-comment-marker -->
+          **Review deployment created**: Click [here](https://review-${{ github.event.pull_request.number }}.admin.arithmico.com)
 
   cdk-diff:
     name: CDK Diff
