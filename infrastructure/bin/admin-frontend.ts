@@ -26,7 +26,7 @@ const certificateStack = new AdminFrontendCertificateStack(app, `admin-frontend-
     terminationProtection: environment === "production",
 });
 
-const adminFrontend = new AdminFrontendStack(app, `calculator-${environment}`, {
+const adminFrontend = new AdminFrontendStack(app, `admin-frontend-${environment}`, {
     env,
     artifact,
     environment,
