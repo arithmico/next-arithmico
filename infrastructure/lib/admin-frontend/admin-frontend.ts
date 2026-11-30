@@ -29,7 +29,7 @@ export class AdminFrontendStack extends Stack {
         const certificate = Certificate.fromCertificateArn(this, "Certificate", certificateArn);
 
         new SinglePageApplication(this, "Application", {
-            destinationPath: `admin-frontend/${artifact}/main/web`,
+            destinationPath: `admin-frontend/${artifact}`,
             sourcePath: "../packages/applications/admin-frontend/dist",
             domainName,
             originAccessIdentityId,
