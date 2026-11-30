@@ -12,13 +12,20 @@ import { Construct } from 'constructs';
 
 export type StaticWebsiteStackProps = {
     domainName: string,
-    artifactPath: string,
+    destinationPath: string,
     originAccessIdentityId: string,
     certificate: ICertificate,
+    sourcePath: string,
 }
 
 export class SinglePageApplication extends Construct {
-    constructor(scope: Construct, id: string, { domainName, artifactPath, originAccessIdentityId, certificate, ...props }: StaticWebsiteStackProps) {
+    constructor(scope: Construct, id: string, {
+        domainName,
+        destinationPath: artifactPath,
+        originAccessIdentityId,
+        certificate,
+        sourcePath,
+    }: StaticWebsiteStackProps) {
         super(scope, id);
 
         const zone = HostedZone.fromLookup(this, "HostedZone", {
@@ -72,7 +79,7 @@ export class SinglePageApplication extends Construct {
         });
 
         const deployment = new BucketDeployment(this, "BucketDeployment", {
-            sources: [Source.asset("../packages/applications/arithmico/dist")],
+            sources: [Source.asset(sourcePath)],
             destinationKeyPrefix: artifactPath,
             destinationBucket: bucket,
             distribution,
