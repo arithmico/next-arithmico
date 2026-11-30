@@ -185,16 +185,72 @@ pub fn parse_primary<'a>(mut cursor: Cursor<'a>) -> ParseResult<'a, Node> {
             let command = cursor.expect::<IdentifierToken>()?;
             let mut hull = token.get_span();
             match command.name.as_str() {
-                "sqrt" if cfg!(feature = "latex_sqrt") => {
+                "sqrt"
+                    if cfg!(feature = "latex_sqrt")
+                        || cfg!(feature = "latex_sqrt_n") =>
+                {
+                    let root_exponent: Option<Node> =
+                        if cfg!(feature = "latex_sqrt_n") {
+                            if let Token::LeftBracket(left_bracket) =
+                                cursor.peek_or_err()?
+                            {
+                                cursor.next_or_err()?;
+                                find_closing_bracket(cursor).ok_or(
+                                    Error::MissingClosingBracket {
+                                        span: left_bracket.get_span(),
+                                    },
+                                )?;
+                                let (c, node) = parse_primary(cursor)?;
+                                cursor = c;
+                                cursor.expect::<RightBracketToken>()?;
+                                Some(node)
+                            } else {
+                                None
+                            }
+                        } else {
+                            if let Token::LeftBracket(left_bracket) =
+                                cursor.peek_or_err()?
+                            {
+                                return Err(Error::UnexpectedToken {
+                                    expected: vec![
+                                        TokenKind::LeftBrace,
+                                        TokenKind::LeftParenthesis,
+                                        TokenKind::Number,
+                                        TokenKind::Boolean,
+                                        TokenKind::Identifier,
+                                    ],
+                                    actual: Token::LeftBracket(
+                                        left_bracket.clone(),
+                                    ),
+                                });
+                            }
+                            None
+                        };
+
                     let (cursor, argument) = parse_primary(cursor)?;
                     if let Some(span) = argument.hull() {
                         hull = hull.hull(&span);
                     }
-                    Ok((
-                        cursor,
-                        FunctionCall::new(Symbol::new("sqrt"), vec![argument])
+
+                    if let Some(root_exponent) = root_exponent {
+                        Ok((
+                            cursor,
+                            FunctionCall::new(
+                                Symbol::new("root"),
+                                vec![argument, root_exponent],
+                            )
                             .with_span(hull),
-                    ))
+                        ))
+                    } else {
+                        Ok((
+                            cursor,
+                            FunctionCall::new(
+                                Symbol::new("sqrt"),
+                                vec![argument],
+                            )
+                            .with_span(hull),
+                        ))
+                    }
                 }
                 "frac" if cfg!(feature = "latex_sqrt") => {
                     let (cursor, dividend) = parse_primary(cursor)?;

@@ -20,7 +20,12 @@ lexer = { version = "0.1.0", path = "../lexer", features = ["test_utils"] }
 workspace = true
 
 [features]
-default = []
+default = [
+    "latex_frac",
+    "latex_sqrt",
+    "latex_sqrt_n",
+    "latex_pi",
+]
 
 latex_base = ["latex_braces", "latex_backslash"]
 latex_braces = []
@@ -29,4 +34,5 @@ latex_backslash = []
 # latex commands
 latex_frac = ["latex_base"]
 latex_sqrt = ["latex_base"]
+latex_sqrt_n = ["latex_base"]
 latex_pi = ["latex_base"]

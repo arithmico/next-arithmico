@@ -292,9 +292,12 @@ api_endpoint_analysis_lg = ["engine/api_endpoint_analysis_lg"]
 api_endpoint_analysis_e = ["engine/api_endpoint_analysis_e"]
 api_endpoint_analysis_sqrt = [
     "engine/api_endpoint_analysis_sqrt",
-    "parser/latex_sqrt"
+    "parser/latex_sqrt",
 ]
-api_endpoint_analysis_root = ["engine/api_endpoint_analysis_root"]
+api_endpoint_analysis_root = [
+    "engine/api_endpoint_analysis_root",
+    "parser/latex_sqrt_n",
+]
 api_endpoint_analysis_round = ["engine/api_endpoint_analysis_round"]
 api_endpoint_analysis_floor = ["engine/api_endpoint_analysis_floor"]
 api_endpoint_analysis_ceil = ["engine/api_endpoint_analysis_ceil"]
