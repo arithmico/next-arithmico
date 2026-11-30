@@ -35,7 +35,7 @@ pub fn CalculatorPage() -> impl IntoView {
                         <FormattedMessage id="calculator.output.label" />
                     </label>
                     <CalculatorOutput
-                        attr:aria-labelledby="calculator-input-label"
+                        attr:aria-labelledby="calculator-output-label"
                         attr:aria-atomic=true
                         attr:aria-live="polite"
                         class="calculator-output-field"
