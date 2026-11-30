@@ -1,0 +1,17 @@
+[watch]
+watch = ["../../"]
+ignore = [
+    "**/index.css",
+    "./dist",
+    "../arithmico-e2e",
+    "../../target"
+]
+
+[build]
+target = "index.html"
+dist = "dist"
+minify = "on_release"
+
+[[hooks]]
+stage = "pre_build"
+command = "./trunk_hooks/pre_build.sh"

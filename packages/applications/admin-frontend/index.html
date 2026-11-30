@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <link data-trunk rel="css" href="./index.css"/>
+        <link data-trunk rel="copy-dir" href="../../../fonts"/>
+        <title>Arithmico Admin</title>
+    </head>
+    <body>
+        <link 
+            rel="rust"
+            data-trunk
+            data-wasm-opt-params="-Oz --converge --strip-debug --strip-producers --enable-bulk-memory --enable-nontrapping-float-to-int"
+            href="Cargo.toml"
+        />
+    </body>
+</html>

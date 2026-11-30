@@ -1,0 +1,13 @@
+[package]
+name = "admin-frontend"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+console_error_panic_hook.workspace = true
+leptos.workspace = true
+serde.workspace = true
+leptos_router = { version = "0.8.13" }
+
+[lints]
+workspace = true

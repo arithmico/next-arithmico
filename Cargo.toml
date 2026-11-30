@@ -8,7 +8,7 @@ members = [
     "packages/applications/create-version", 
     "packages/applications/engine-worker", 
     "packages/applications/feature-manager", 
-    "packages/libraries/*",
+    "packages/libraries/*", "packages/applications/admin-frontend",
 ]
 
 [workspace.dependencies]
