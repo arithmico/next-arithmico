@@ -352,3 +352,12 @@ jobs:
     - name: Validate Feature Configuration
       shell: bash
       run: feature-manager verify
+  
+  find-unused-dependencies:
+    name: Find Unused Dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v7
+    - name: find unused dependencies
+      uses: bnjbvr/cargo-machete@main
