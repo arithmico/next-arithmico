@@ -156,7 +156,6 @@ impl FunctionEndpoint for LSolveEndpoint {
     type Output = Tensor;
     type Arguments<'a> = LSolveArgs<'a>;
 
-    // TODO: unit tests
     fn executor<'a>(
         LSolveArgs { equations }: Self::Arguments<'a>,
         options: Options,
@@ -224,7 +223,11 @@ impl FunctionEndpoint for LSolveEndpoint {
 
 #[cfg(test)]
 mod tests {
+    use common::AngleUnit;
+    use evaluator::Stack;
     use node::{Division, Negate, Number, Product, Sum, Symbol};
+
+    use crate::load_host_api;
 
     use super::*;
 
@@ -362,5 +365,363 @@ mod tests {
         let node = node::Power::new(Symbol::new("x"), Number::new_node(2.0));
 
         assert!(extract_linear_expression(&node, &["x"]).is_err());
+    }
+
+    #[test]
+    fn extract_repeated_variable() {
+        // 2*x + 3*x = 5*x
+        let node = Sum::new(vec![
+            Product::new(vec![Number::new_node(2.0), Symbol::new("x")]),
+            Product::new(vec![Number::new_node(3.0), Symbol::new("x")]),
+        ]);
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![5.0],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_canceling_terms() {
+        // x - x = 0
+        let node =
+            Sum::new(vec![Symbol::new("x"), Negate::new(Symbol::new("x"))]);
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![0.0],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_nested_product() {
+        // 2*(3*x + y + 4)
+        let node = Product::new(vec![
+            Number::new_node(2.0),
+            Sum::new(vec![
+                Product::new(vec![Number::new_node(3.0), Symbol::new("x")]),
+                Symbol::new("y"),
+                Number::new_node(4.0),
+            ]),
+        ]);
+
+        let result = extract_linear_expression(&node, &["x", "y"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![6.0, 2.0],
+                constant: 8.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_division_of_sum() {
+        // (x + y)/2
+        let node = Division::new(
+            Sum::new(vec![Symbol::new("x"), Symbol::new("y")]),
+            Number::new_node(2.0),
+        );
+
+        let result = extract_linear_expression(&node, &["x", "y"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![0.5, 0.5],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_negated_linear_expression() {
+        // -(2*x - y + 3)
+        let node = Negate::new(Sum::new(vec![
+            Product::new(vec![Number::new_node(2.0), Symbol::new("x")]),
+            Negate::new(Symbol::new("y")),
+            Number::new_node(3.0),
+        ]));
+
+        let result = extract_linear_expression(&node, &["x", "y"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![-2.0, 1.0],
+                constant: -3.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_constant_sum() {
+        // 2 + 3 - 1
+        let node = Sum::new(vec![
+            Number::new_node(2.0),
+            Number::new_node(3.0),
+            Negate::new(Number::new_node(1.0)),
+        ]);
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![0.0],
+                constant: 4.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_constant_product() {
+        // 2*3*(-4)
+        let node = Product::new(vec![
+            Number::new_node(2.0),
+            Number::new_node(3.0),
+            Number::new_node(-4.0),
+        ]);
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![0.0],
+                constant: -24.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_constant_divisor_expression() {
+        // (x + 4)/(2 + 2)
+        let node = Division::new(
+            Sum::new(vec![Symbol::new("x"), Number::new_node(4.0)]),
+            Sum::new(vec![Number::new_node(2.0), Number::new_node(2.0)]),
+        );
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![0.25],
+                constant: 1.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_variable_order() {
+        // 2*x + 3*y + z
+        let node = Sum::new(vec![
+            Product::new(vec![Number::new_node(2.0), Symbol::new("x")]),
+            Product::new(vec![Number::new_node(3.0), Symbol::new("y")]),
+            Symbol::new("z"),
+        ]);
+
+        let result =
+            extract_linear_expression(&node, &["z", "x", "y"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![1.0, 2.0, 3.0],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_missing_variable() {
+        let node = Symbol::new("x");
+
+        let result =
+            extract_linear_expression(&node, &["x", "y", "z"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![1.0, 0.0, 0.0],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn extract_small_coefficient() {
+        let node =
+            Product::new(vec![Number::new_node(1e-14), Symbol::new("x")]);
+
+        let result = extract_linear_expression(&node, &["x"]).unwrap();
+
+        assert_eq!(
+            result,
+            LinearExpression {
+                coefficients: vec![1e-14],
+                constant: 0.0,
+            }
+        );
+    }
+
+    #[test]
+    fn reject_unknown_symbol() {
+        let node = Symbol::new("z");
+
+        assert!(extract_linear_expression(&node, &["x", "y"]).is_err());
+    }
+
+    #[test]
+    fn reject_squared_variable() {
+        // x*x
+        let node = Product::new(vec![Symbol::new("x"), Symbol::new("x")]);
+
+        assert!(extract_linear_expression(&node, &["x"]).is_err());
+    }
+
+    #[test]
+    fn reject_product_of_variable_expressions() {
+        // (x + 1)*(y + 2)
+        let node = Product::new(vec![
+            Sum::new(vec![Symbol::new("x"), Number::new_node(1.0)]),
+            Sum::new(vec![Symbol::new("y"), Number::new_node(2.0)]),
+        ]);
+
+        assert!(extract_linear_expression(&node, &["x", "y"]).is_err());
+    }
+
+    #[test]
+    fn reject_variable_divisor_expression() {
+        // x/(y + 1)
+        let node = Division::new(
+            Symbol::new("x"),
+            Sum::new(vec![Symbol::new("y"), Number::new_node(1.0)]),
+        );
+
+        assert!(extract_linear_expression(&node, &["x", "y"]).is_err());
+    }
+
+    #[test]
+    fn reject_division_by_zero() {
+        // x/0
+        let node = Division::new(Symbol::new("x"), Number::new_node(0.0));
+
+        assert!(extract_linear_expression(&node, &["x"]).is_err());
+    }
+
+    #[test]
+    fn reject_division_by_canceling_terms() {
+        // x/(y - y)
+        let node = Division::new(
+            Symbol::new("x"),
+            Sum::new(vec![Symbol::new("y"), Negate::new(Symbol::new("y"))]),
+        );
+
+        assert!(extract_linear_expression(&node, &["x", "y"]).is_err());
+    }
+
+    // Endpoint tests
+    fn solve(equations: &[Node]) -> Result<Tensor, Error> {
+        let stack = Stack::new();
+        let host_api = load_host_api();
+
+        let options = Options::new(&stack, &host_api, AngleUnit::default());
+
+        solve_with_options(equations, options)
+    }
+
+    fn solve_with_options(
+        equations: &[Node],
+        options: Options,
+    ) -> Result<Tensor, Error> {
+        let equations = equations
+            .iter()
+            .map(<&Equals>::try_from)
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+
+        LSolveEndpoint::executor(LSolveArgs { equations }, options)
+    }
+
+    fn assert_solution(result: &Tensor, expected: &[(&str, f64)]) {
+        assert_eq!(result.elements.len(), expected.len());
+
+        for (element, &(expected_name, expected_value)) in
+            result.elements.iter().zip(expected)
+        {
+            let equation = <&Equals>::try_from(element).unwrap();
+
+            let symbol = <&Symbol>::try_from(equation.left.as_ref()).unwrap();
+
+            let number = <&Number>::try_from(equation.right.as_ref()).unwrap();
+
+            assert_eq!(symbol.name, expected_name);
+
+            assert!(
+                number.value.is_finite()
+                    && (number.value - expected_value).abs()
+                        <= 1e-12 * expected_value.abs().max(1.0),
+                "Expected {} = {}, got {}",
+                expected_name,
+                expected_value,
+                number.value,
+            );
+        }
+    }
+
+    #[test]
+    fn solve_two_variables() {
+        // x + y = 3
+        // x - y = 1
+
+        let equations = [
+            Equals::new(
+                Sum::new(vec![Symbol::new("x"), Symbol::new("y")]),
+                Number::new_node(3.0),
+            ),
+            Equals::new(
+                Sum::new(vec![Symbol::new("x"), Negate::new(Symbol::new("y"))]),
+                Number::new_node(1.0),
+            ),
+        ];
+
+        let result = solve(&equations).unwrap();
+
+        assert_solution(&result, &[("x", 2.0), ("y", 1.0)]);
+    }
+
+    #[test]
+    fn solve_bound_symbol() {
+        // x + pi = pi + 2
+
+        let mut stack = Stack::new();
+
+        stack.insert("pi", Number::new_node(std::f64::consts::PI));
+
+        let host_api = load_host_api();
+
+        let options = Options::new(&stack, &host_api, AngleUnit::default());
+
+        let equations = [Equals::new(
+            Sum::new(vec![Symbol::new("x"), Symbol::new("pi")]),
+            Sum::new(vec![Symbol::new("pi"), Number::new_node(2.0)]),
+        )];
+
+        let result = solve_with_options(&equations, options).unwrap();
+
+        assert_solution(&result, &[("x", 2.0)]);
     }
 }
