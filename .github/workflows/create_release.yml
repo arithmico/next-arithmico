@@ -91,6 +91,8 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup Rust Toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force \
@@ -135,6 +137,8 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force \
@@ -192,6 +196,8 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force \

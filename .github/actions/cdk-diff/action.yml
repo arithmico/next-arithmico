@@ -2,6 +2,9 @@ name: "CDK Diff"
 description: "Runs CDK synth and diff with output sanitization and log filtering"
 
 inputs:
+  github-token:
+    description: "Github actions token"
+    required: true
   working-directory:
     description: "Path to the directory containing the CDK app"
     required: false
@@ -30,6 +33,8 @@ runs:
   - uses: cargo-bins/cargo-binstall@main
   - name: Setup toolchain
     shell: bash
+    env:
+      GITHUB_TOKEN: ${{ inputs.github-token }}
     run: |
       cargo binstall -y --locked --force \
         cargo-lambda@=1.9.2

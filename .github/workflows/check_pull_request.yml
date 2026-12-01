@@ -29,7 +29,6 @@ jobs:
     - uses: actions-rust-lang/setup-rust-toolchain@v2
     - name: Run sccache-cache
       uses: mozilla-actions/sccache-action@v0.0.11
-    - uses: cargo-bins/cargo-binstall@main
     - name: Install Dependencies
       shell: bash
       run: |
@@ -67,6 +66,8 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force trunk@0.22.0
@@ -118,11 +119,14 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force \
           trunk@0.22.0 \
-          cargo-lambda@=1.9.2
+          cargo-lambda@=1.9.2 \
+          cargo-cyclonedx
     - name: Build Artifact
       working-directory: packages/applications/arithmico
       shell: bash
@@ -133,7 +137,6 @@ jobs:
         ~/.cargo/bin/trunk build --release
     - name: Generate SBOM
       run: |
-        cargo binstall -y --locked --force cargo-cyclonedx
         cargo cyclonedx --format json --override-filename sbom
         cp packages/applications/arithmico/sbom.json packages/applications/arithmico/dist/sbom.json
     - name: CDK Deploy
@@ -191,6 +194,8 @@ jobs:
     - uses: cargo-bins/cargo-binstall@main
     - name: Setup toolchain
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         rustup target add wasm32-unknown-unknown
         cargo binstall -y --locked --force \
@@ -263,6 +268,7 @@ jobs:
       - name: Run CDK Diff
         uses: ./.github/actions/cdk-diff
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           working-directory: infrastructure
           aws-account-id: ${{ secrets.AWS_ACCOUNT_ID }}
           aws-region: ${{ vars.AWS_REGION }}
@@ -345,7 +351,6 @@ jobs:
         aws-region: ${{ vars.AWS_REGION }}
     - name: Run sccache-cache
       uses: mozilla-actions/sccache-action@v0.0.11
-    - uses: cargo-bins/cargo-binstall@main
     - name: Install Feature Manager
       shell: bash
       run: cargo install --path packages/applications/feature-manager
