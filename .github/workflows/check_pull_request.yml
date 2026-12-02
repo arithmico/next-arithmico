@@ -364,5 +364,13 @@ jobs:
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@v7
+    - name: configure aws credentials
+      uses: aws-actions/configure-aws-credentials@v6.3.1
+      with:
+        role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
+        role-session-name: GitHub_to_AWS_via_FederatedOIDC
+        aws-region: ${{ vars.AWS_REGION }}
+    - name: Run sccache-cache
+      uses: mozilla-actions/sccache-action@v0.0.11
     - name: find unused dependencies
       uses: bnjbvr/cargo-machete@main
