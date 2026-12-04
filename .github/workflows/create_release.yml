@@ -30,7 +30,7 @@ jobs:
         fetch-depth: 0
     - uses: actions-rust-lang/setup-rust-toolchain@v2
     - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
+      uses: aws-actions/configure-aws-credentials@v6.3.2
       with:
         role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
@@ -59,7 +59,7 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7
     - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
+      uses: aws-actions/configure-aws-credentials@v6.3.2
       with:
         role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
@@ -100,7 +100,7 @@ jobs:
           cargo-lambda@=1.9.2
     - uses: mlugg/setup-zig@v2
     - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
+      uses: aws-actions/configure-aws-credentials@v6.3.2
       with:
         role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
@@ -144,7 +144,7 @@ jobs:
         cargo binstall -y --locked --force \
           trunk@0.22.0
     - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
+      uses: aws-actions/configure-aws-credentials@v6.3.2
       with:
         role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
@@ -203,7 +203,7 @@ jobs:
         cargo binstall -y --locked --force \
           trunk@0.22.0
     - name: configure aws credentials
-      uses: aws-actions/configure-aws-credentials@v6.3.1
+      uses: aws-actions/configure-aws-credentials@v6.3.2
       with:
         role-to-assume: ${{ secrets.CDK_ROLE_ARN }}
         role-session-name: GitHub_to_AWS_via_FederatedOIDC
