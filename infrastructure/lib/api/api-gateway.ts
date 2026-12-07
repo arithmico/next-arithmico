@@ -1,9 +1,8 @@
-import { CorsHttpMethod, DomainName, HttpApi, HttpMethod, IpAddressType } from "aws-cdk-lib/aws-apigatewayv2";
-import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import { CfnDomainName, CfnRestApi, Cors, DomainName, EndpointAccessMode, LambdaRestApi, RestApi, SecurityPolicy } from "aws-cdk-lib/aws-apigateway";
 import { Certificate, CertificateValidation, ICertificate } from "aws-cdk-lib/aws-certificatemanager";
 import { IFunction } from "aws-cdk-lib/aws-lambda";
 import { AaaaRecord, ARecord, IHostedZone, RecordTarget } from "aws-cdk-lib/aws-route53";
-import { ApiGatewayv2DomainProperties } from "aws-cdk-lib/aws-route53-targets";
+import { ApiGatewayDomain } from "aws-cdk-lib/aws-route53-targets";
 import { Construct } from "constructs";
 
 export interface ApiGatewayProps {
@@ -14,9 +13,8 @@ export interface ApiGatewayProps {
 }
 
 export class ApiGateway extends Construct {
-    public readonly httpApi: HttpApi;
+    public readonly api: RestApi;
     public readonly certificate: ICertificate;
-    public readonly customDomain: DomainName;
     public readonly ipv4Record: ARecord;
     public readonly ipv6Record: AaaaRecord;
 
@@ -28,42 +26,32 @@ export class ApiGateway extends Construct {
             validation: CertificateValidation.fromDns(props.zone),
         });
 
-        this.customDomain = new DomainName(this, "DomainName", {
-            domainName: props.domainName,
-            certificate: this.certificate,
-        });
-
-        this.httpApi = new HttpApi(this, "HttpApi", {
-            apiName: `api-${props.environment}`,
-            corsPreflight: {
-                allowOrigins: ['*'],
-                allowMethods: [
-                    CorsHttpMethod.GET,
-                    CorsHttpMethod.POST,
-                    CorsHttpMethod.OPTIONS,
-                ],
+        this.api = new LambdaRestApi(this, "Api", {
+            handler: props.lambda,
+            defaultCorsPreflightOptions: {
+                allowOrigins: Cors.ALL_ORIGINS,
                 allowHeaders: [
                     "Content-Type",
                     "Authorization",
                     "X-Hub-Signature-256"
                 ]
             },
-            ipAddressType: IpAddressType.DUAL_STACK,
             disableExecuteApiEndpoint: true,
-            defaultDomainMapping: {
-                domainName: this.customDomain,
-            }
+            domainName: {
+                domainName: props.domainName,
+                certificate: this.certificate,
+                securityPolicy: SecurityPolicy.TLS13_1_2_PFS_PQ_2025_09,
+                endpointAccessMode: EndpointAccessMode.STRICT,
+            },
         });
 
-        this.httpApi.addRoutes({
-            path: "/{proxy+}",
-            methods: [HttpMethod.ANY],
-            integration: new HttpLambdaIntegration("LambdaIntegration", props.lambda),
-        });
+        const restApi = this.api.node.defaultChild as CfnRestApi;
+        const domain = this.api.domainName!.node.defaultChild as CfnDomainName;
+        restApi.addPropertyOverride("EndpointConfiguration.IpAddressType", "dualstack");
+        domain.addPropertyOverride("EndpointConfiguration.IpAddressType", "dualstack");
 
-        const target = RecordTarget.fromAlias(new ApiGatewayv2DomainProperties(
-            this.customDomain.regionalDomainName,
-            this.customDomain.regionalHostedZoneId
+        const target = RecordTarget.fromAlias(new ApiGatewayDomain(
+            this.api.domainName!
         ));
 
         this.ipv4Record = new ARecord(this, "Ipv4Record", {
