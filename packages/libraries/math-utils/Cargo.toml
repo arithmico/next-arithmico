@@ -7,7 +7,7 @@ license = "AGPL-3.0-or-later"
 [dependencies]
 thiserror = { workspace = true }
 translate-core = { version = "0.1.0", path = "../translate-core" }
-approx = "0.5.1"
+approx = "0.7.0"
 num-prime = { version = "0.7.0", default-features = false }
 nalgebra = "0.35.0"
 rand = "0.10.3"
