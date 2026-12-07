@@ -1,4 +1,4 @@
-import { CfnDomainName, CfnRestApi, Cors, DomainName, EndpointAccessMode, LambdaRestApi, RestApi, SecurityPolicy } from "aws-cdk-lib/aws-apigateway";
+import { CfnDomainName, CfnRestApi, Cors, DomainName, EndpointAccessMode, EndpointType, LambdaRestApi, RestApi, SecurityPolicy } from "aws-cdk-lib/aws-apigateway";
 import { Certificate, CertificateValidation, ICertificate } from "aws-cdk-lib/aws-certificatemanager";
 import { IFunction } from "aws-cdk-lib/aws-lambda";
 import { AaaaRecord, ARecord, IHostedZone, RecordTarget } from "aws-cdk-lib/aws-route53";
@@ -28,6 +28,7 @@ export class ApiGateway extends Construct {
 
         this.api = new LambdaRestApi(this, "Api", {
             handler: props.lambda,
+            endpointTypes: [EndpointType.REGIONAL],
             defaultCorsPreflightOptions: {
                 allowOrigins: Cors.ALL_ORIGINS,
                 allowHeaders: [
