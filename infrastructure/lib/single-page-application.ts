@@ -1,6 +1,6 @@
 import { Annotations, CfnOutput, RemovalPolicy } from 'aws-cdk-lib';
 import { ICertificate } from 'aws-cdk-lib/aws-certificatemanager';
-import { Distribution, OriginAccessIdentity } from 'aws-cdk-lib/aws-cloudfront';
+import { Distribution, OriginAccessIdentity, SecurityPolicyProtocol } from 'aws-cdk-lib/aws-cloudfront';
 import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
 import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
@@ -44,6 +44,7 @@ export class SinglePageApplication extends Construct {
             certificate,
             domainNames: [domainName],
             enableIpv6: true,
+            minimumProtocolVersion: SecurityPolicyProtocol.TLS_V1_3_2025,
             defaultBehavior: {
                 origin: S3BucketOrigin.withOriginAccessIdentity(bucket, {
                     originAccessIdentity,
