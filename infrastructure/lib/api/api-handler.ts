@@ -1,7 +1,6 @@
 import { Duration, RemovalPolicy } from "aws-cdk-lib";
 import { ComparisonOperator, TreatMissingData } from "aws-cdk-lib/aws-cloudwatch";
 import { ITableV2 } from "aws-cdk-lib/aws-dynamodb";
-import { CfnThreatIntelSet } from "aws-cdk-lib/aws-guardduty";
 import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Architecture } from "aws-cdk-lib/aws-lambda";
 import { ILogGroup, LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
@@ -41,6 +40,7 @@ export class ApiHandler extends Construct {
                 DYNAMODB_TABLE_NAME: props.databaseTable.tableName,
                 GITHUB_OIDC_CONFIGURATION_URI,
                 WORKFLOW_QUEUE_URL: props.workflowQueue.queueUrl,
+                AWS_LAMBDA_HTTP_IGNORE_STAGE_IN_PATH: "true"
             },
             runtime: "provided.al2023",
             logGroup: this.logGroup,
