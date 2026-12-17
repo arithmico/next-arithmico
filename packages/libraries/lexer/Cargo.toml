@@ -5,7 +5,7 @@ edition = "2024"
 license = "AGPL-3.0-or-later"
 
 [dependencies]
-itertools = "0.15.0"
+itertools = "0.16.0"
 common = { version = "0.1.0", path = "../common" }
 thiserror.workspace = true
 translate-core = { version = "0.1.0", path = "../translate-core" }
