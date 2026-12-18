@@ -1,13 +1,14 @@
 use std::mem;
 
 use evaluator::Error;
-use node::{GetNodeType, Node, NodeType, Number, Power, Product, Sum};
+use node::{
+    GetNodeType, Node, NodeType, Number, Power, Product, StructuralEq, Sum,
+};
 
 use crate::normalize::NormalizeNode;
 
 use super::{
     as_number_value, create_normalized_node_from_number, is_everywhere_defined,
-    structurally_equal,
 };
 
 impl NormalizeNode for Product {
@@ -138,7 +139,7 @@ fn combine_powers(factors: Vec<Node>) -> Result<Vec<Node>, Error> {
             powers
                 .iter_mut()
                 .find(|(existing_base, existing_exponent)| {
-                    structurally_equal(existing_base, &base)
+                    existing_base.structurally_equal(&base)
                         && can_combine_powers(
                             &base,
                             existing_exponent,

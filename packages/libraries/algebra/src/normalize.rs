@@ -84,48 +84,6 @@ fn normalize(node: &mut Node) -> Result<(), Error> {
     }
 }
 
-fn structurally_equal(left: &Node, right: &Node) -> bool {
-    // compares elements independently of trace metadata
-    let equal_elements = |left: &[Node], right: &[Node]| {
-        left.len() == right.len()
-            && left
-                .iter()
-                .zip(right)
-                .all(|(left, right)| structurally_equal(left, right))
-    };
-
-    match (left, right) {
-        (Node::Number(left), Node::Number(right)) => left.value == right.value,
-
-        (Node::Symbol(left), Node::Symbol(right)) => left.name == right.name,
-
-        (Node::Negate(left), Node::Negate(right)) => {
-            structurally_equal(&left.value, &right.value)
-        }
-
-        (Node::Sum(left), Node::Sum(right)) => {
-            equal_elements(&left.elements, &right.elements)
-        }
-
-        (Node::Product(left), Node::Product(right)) => {
-            equal_elements(&left.elements, &right.elements)
-        }
-
-        (Node::Division(left), Node::Division(right)) => {
-            structurally_equal(&left.dividend, &right.dividend)
-                && structurally_equal(&left.divisor, &right.divisor)
-        }
-
-        (Node::Power(left), Node::Power(right)) => {
-            structurally_equal(&left.base, &right.base)
-                && structurally_equal(&left.exponent, &right.exponent)
-        }
-
-        // falls back to the existing node equality for other node types
-        _ => left == right,
-    }
-}
-
 /// Conservatively checks whether an expression is defined for all real
 /// assignments of its symbols.
 ///
