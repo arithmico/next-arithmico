@@ -11,12 +11,12 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
-    "aws-cdk": "^2.1150.0",
+    "aws-cdk": "^2.1151.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.277.0",
+    "aws-cdk-lib": "^2.279.0",
     "cargo-lambda-cdk": "^0.0.36",
     "constructs": "^10.8.1"
   }
