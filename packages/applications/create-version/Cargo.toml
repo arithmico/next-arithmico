@@ -7,7 +7,7 @@ license = "AGPL-3.0-or-later"
 [dependencies]
 anyhow.workspace = true
 semver.workspace = true
-git2 = "0.21.0"
+git2 = "0.22.0"
 
 [lints]
 workspace = true
